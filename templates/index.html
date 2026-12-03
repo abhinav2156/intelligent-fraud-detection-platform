@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Financial Fraud Detection &amp; Analytics Platform</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation (6 Modules matching Slides 9 & 10) -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-badge">G359</div>
+          <div>
+            <h1>FraudGuard</h1>
+            <p>Fraud Detection &amp; Analytics</p>
+          </div>
+        </div>
+
+        <nav class="nav-menu" aria-label="Main Navigation">
+          <button class="nav-btn active" data-tab="dashboard"><span>📊</span> Dashboard</button>
+          <button class="nav-btn" data-tab="transactions"><span>💳</span> Transactions</button>
+          <button class="nav-btn" data-tab="upload"><span>📁</span> Upload Data</button>
+          <button class="nav-btn" data-tab="analytics"><span>📈</span> Analytics</button>
+          <button class="nav-btn" data-tab="alerts"><span>🚨</span> Flagged Alerts</button>
+          <button class="nav-btn" data-tab="admin"><span>🛡️</span> Admin Panel</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="dot"></span>
+          <span id="system-status">Connecting...</span>
+        </div>
+        <p class="meta-text">GLA University • B.Tech. CSE-CCV (2026–27)</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Dashboard Overview</h2>
+          <p id="page-subtitle" class="muted">
+            Transaction statistics, fraud trends, suspicious counts, and risk stratification.
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <a href="/api/report/export?flagged_only=true" class="btn btn-outline">Export Flagged CSV</a>
+          <a href="/api/report/export" class="btn btn-primary">Export Full Report</a>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Transactions</span>
+            <strong id="kpi-total" class="kpi-value">—</strong>
+            <span id="kpi-volume" class="kpi-sub">Volume: ₹0</span>
+          </div>
+          <div class="kpi-card accent-amber">
+            <span class="kpi-label">Suspicious Flagged</span>
+            <strong id="kpi-suspicious" class="kpi-value">—</strong>
+            <span id="kpi-flagged-vol" class="kpi-sub">Flagged Vol: ₹0</span>
+          </div>
+          <div class="kpi-card accent-red">
+            <span class="kpi-label">High-Risk Alerts</span>
+            <strong id="kpi-high-count" class="kpi-value">—</strong>
+            <span id="kpi-pending" class="kpi-sub">Pending Review: 0</span>
+          </div>
+          <div class="kpi-card accent-emerald">
+            <span class="kpi-label">Fraud / Flag Rate</span>
+            <strong id="kpi-fraud-rate" class="kpi-value">—</strong>
+            <span id="kpi-avg-risk" class="kpi-sub">Avg Score: 0 / 100</span>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Hourly Transaction &amp; Fraud Trend (00:00 – 23:00)</h3>
+              <span class="legend">
+                <i class="swatch swatch-blue"></i> Total
+                <i class="swatch swatch-red"></i> Flagged
+              </span>
+            </div>
+            <canvas id="trend-chart" width="680" height="250"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Risk Classification Breakdown</h3>
+              <span class="muted small">Low / Medium / High</span>
+            </div>
+            <canvas id="risk-chart" width="340" height="250"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TRANSACTIONS (SINGLE ENTRY + RECENT LIST) -->
+      <section id="tab-transactions" class="tab-panel">
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Enter Transaction Details</h3>
+              <div class="preset-btns">
+                <button type="button" class="btn btn-xs btn-outline" id="preset-safe">Normal Example</button>
+                <button type="button" class="btn btn-xs btn-danger-outline" id="preset-fraud">High-Risk Example</button>
+              </div>
+            </div>
+            <form id="predict-form" class="form-grid">
+              <label>
+                User ID
+                <input type="text" name="user_id" value="USR-1042" required />
+              </label>
+              <label>
+                Transaction Amount (₹)
+                <input type="number" step="0.01" min="0.01" name="amount" value="2450.00" required />
+              </label>
+              <label>
+                Historical Avg Amount (₹)
+                <input type="number" step="0.01" min="1" name="avg_user_amount" value="2100.00" required />
+              </label>
+              <label>
+                Transaction Type
+                <select name="transaction_type">
+                  <option value="PAYMENT">PAYMENT</option>
+                  <option value="UPI">UPI</option>
+                  <option value="DEBIT">DEBIT</option>
+                  <option value="CARD_PURCHASE">CARD_PURCHASE</option>
+                  <option value="TRANSFER">TRANSFER</option>
+                  <option value="CASH_OUT">CASH_OUT</option>
+                </select>
+              </label>
+              <label>
+                Merchant Category
+                <select name="merchant_category">
+                  <option value="groceries">Groceries</option>
+                  <option value="utilities">Utilities</option>
+                  <option value="travel">Travel</option>
+                  <option value="transfer_peer">Peer Transfer</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="gaming">Gaming</option>
+                  <option value="luxury_retail">Luxury Retail</option>
+                  <option value="crypto_exchange">Crypto Exchange</option>
+                </select>
+              </label>
+              <label>
+                Hour of Day (0–23)
+                <input type="number" min="0" max="23" name="hour_of_day" value="14" required />
+              </label>
+              <label>
+                24h Transaction Frequency
+                <input type="number" min="1" max="100" name="txn_frequency_24h" value="2" required />
+              </label>
+              <div class="checkbox-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" name="location_mismatch" /> Location Mismatch
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="device_mismatch" /> Unrecognized Device
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Predict Fraud &amp; Risk Score</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Risk Score &amp; Feature Attribution</h3>
+              <span id="result-ref" class="muted small">Awaiting submission</span>
+            </div>
+            <div id="single-result-empty" class="empty-state">
+              Enter a transaction on the left to compute its risk score (0–100), Low/Medium/High level, and contributing drivers.
+            </div>
+            <div id="single-result-body" class="hidden">
+              <div class="score-hero">
+                <div class="score-circle" id="score-circle">
+                  <span id="result-score">0</span>
+                  <small>/ 100</small>
+                </div>
+                <div>
+                  <span id="result-badge" class="badge">LOW RISK</span>
+                  <p id="result-model-meta" class="muted small mt-1"></p>
+                  <div class="sub-metrics">
+                    <span>ML Prob: <strong id="result-sup-prob">0%</strong></span>
+                    <span>Anomaly Score: <strong id="result-anom-score">0%</strong></span>
+                  </div>
+                </div>
+              </div>
+              <h4 class="section-subhead">Top Contributing Risk Factors</h4>
+              <div id="xai-bars" class="xai-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3>Recent Processed Transactions</h3>
+            <span class="muted small">Latest 25 records</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>User</th>
+                  <th>Amount</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Score</th>
+                  <th>Level</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-txns-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: UPLOAD DATA -->
+      <section id="tab-upload" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Upload Transaction Dataset (CSV)</h3>
+            <a href="/api/sample-csv" class="btn btn-outline btn-xs">Download Sample CSV</a>
+          </div>
+          <p class="muted small mb-4">
+            Upload a CSV dataset containing transaction rows (<code>amount</code> required; optional:
+            <code>user_id</code>, <code>transaction_type</code>, <code>merchant_category</code>, <code>hour_of_day</code>,
+            <code>txn_frequency_24h</code>, <code>avg_user_amount</code>, <code>location_mismatch</code>, <code>device_mismatch</code>).
+          </p>
+          <form id="upload-form" class="upload-zone">
+            <input type="file" id="csv-file-input" accept=".csv" required />
+            <button type="submit" class="btn btn-primary">Analyze Dataset</button>
+          </form>
+
+          <div id="upload-summary" class="hidden mt-4">
+            <div class="kpi-grid compact">
+              <div class="kpi-card"><span class="kpi-label">Processed</span><strong id="up-total" class="kpi-value">0</strong></div>
+              <div class="kpi-card accent-emerald"><span class="kpi-label">Low Risk</span><strong id="up-low" class="kpi-value">0</strong></div>
+              <div class="kpi-card accent-amber"><span class="kpi-label">Medium Risk</span><strong id="up-med" class="kpi-value">0</strong></div>
+              <div class="kpi-card accent-red"><span class="kpi-label">High Risk</span><strong id="up-high" class="kpi-value">0</strong></div>
+            </div>
+            <h4 class="section-subhead mt-4">Flagged Transactions Preview</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Txn ID</th>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Score</th>
+                    <th>Level</th>
+                  </tr>
+                </thead>
+                <tbody id="upload-preview-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ANALYTICS -->
+      <section id="tab-analytics" class="tab-panel">
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>ML Model Comparison (Logistic Regression, Random Forest &amp; Benchmarks)</h3>
+              <span id="best-model-badge" class="badge badge-emerald">Best: —</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Paradigm</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>ROC-AUC</th>
+                    <th>PR Curve (AP)</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmarks-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Category Fraud Breakdown</h3>
+              <span class="muted small">Ranked by flagged alerts</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Total</th>
+                    <th>Flagged</th>
+                    <th>Volume</th>
+                  </tr>
+                </thead>
+                <tbody id="category-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: FLAGGED ALERTS -->
+      <section id="tab-alerts" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Flagged Alerts Queue (Medium &amp; High Risk)</h3>
+            <span class="muted small">Sorted by latest alerts</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Amount</th>
+                  <th>Type</th>
+                  <th>Score</th>
+                  <th>Level</th>
+                  <th>Status</th>
+                  <th>Top Risk Driver</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ADMIN PANEL -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Admin Review Module — Flagged Alerts</h3>
+            <div class="filter-bar">
+              <input type="text" id="admin-search" placeholder="Search Txn ID, User, Category..." />
+              <select id="admin-risk-filter">
+                <option value="all">All Risk Levels</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select id="admin-status-filter">
+                <option value="all">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Approved">Approved</option>
+                <option value="Confirmed Fraud">Confirmed Fraud</option>
+                <option value="Escalated">Escalated</option>
+              </select>
+              <label class="checkbox-label">
+                <input type="checkbox" id="admin-flagged-only" checked /> Flagged Only
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Amount</th>
+                  <th>Type</th>
+                  <th>Score</th>
+                  <th>Level</th>
+                  <th>Status</th>
+                  <th>Review Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Admin Inspection Modal -->
+  <div id="review-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="modal-txn-title">Inspect &amp; Record Decision</h3>
+        <button id="modal-close" class="btn btn-xs btn-outline">Close ✕</button>
+      </div>
+      <div id="modal-txn-details" class="modal-details"></div>
+      <h4 class="section-subhead mt-3">Risk Drivers</h4>
+      <div id="modal-xai-bars" class="xai-list mb-4"></div>
+      <form id="review-form" class="space-y-3">
+        <input type="hidden" id="modal-txn-ref" />
+        <div class="form-grid">
+          <label>
+            Review Decision
+            <select id="modal-status">
+              <option value="Approved">Approve</option>
+              <option value="Confirmed Fraud">Mark as Fraud</option>
+              <option value="Escalated">Escalate</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </label>
+          <label>
+            Reviewer
+            <input type="text" id="modal-reviewer" value="Admin Analyst" required />
+          </label>
+        </div>
+        <label class="full-width">
+          Investigation Note
+          <textarea id="modal-note" rows="2" placeholder="Record rationale for audit log..."></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary full-width mt-3">Save Review Decision</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
