@@ -24,18 +24,23 @@ VALID_REVIEW_STATUSES = {
     "Cleared",
     "Auto-Cleared",
 }
-
-
 def _seed_initial_transactions(db: FraudDatabase, predictor: FraudPredictor) -> None:
     """Populate initial scored transactions once when the database starts empty."""
     if db.count_transactions() > 0:
         return
     sample_csv = Config.DATA_DIR / "sample_transactions.csv"
-    if not sample_csv.exists():
+    if not sample_csv.exists() or sample_csv.stat().st_size == 0:
         save_sample_datasets(Config.DATA_DIR)
-    df = pd.read_csv(sample_csv)
+    try:
+        df = pd.read_csv(sample_csv)
+    except Exception:
+        return
+    if df.empty:
+        return
     scored = predictor.predict_batch(df.to_dict(orient="records"), source_channel="initial_seed")
     db.insert_transactions(scored)
+
+
 
 
 def create_app(
